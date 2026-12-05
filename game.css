@@ -61,6 +61,14 @@ progress{height:.35rem;width:min(280px,65vw);accent-color:var(--mint);border:0}
 #menu{position:absolute;z-index:6;bottom:max(10px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));left:max(10px,env(safe-area-inset-left));text-align:right;pointer-events:none}
 #menu button{margin:2px;pointer-events:auto;font-size:.8rem;min-height:40px}
 #store-alert{position:absolute;z-index:9;bottom:45px;margin:0;padding:8px 10px;background:#182b30;color:var(--warm);font-size:.88rem}
+#volume-panel{display:none;align-items:center;gap:8px;position:absolute;z-index:6;left:4.6%;top:79.1%;font-size:1rem}
+[data-screen="5"] #volume-panel{display:flex}
+#volume-panel button{width:46px;min-height:44px;padding:0;color:var(--mint);font-size:1.38rem}
+#volume-panel button:active{color:var(--ink)}
+#volume-value{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:680px),(max-height:470px){
+  #volume-panel{left:auto;right:9px;top:auto;bottom:7px;gap:5px;font-size:.82rem}
+}
 .touch:is([data-screen="0"],[data-screen="loading"]) #quick button{background:#113037ef}
 @media (orientation: portrait){
   .touch #screen{align-self:start;margin-top:max(env(safe-area-inset-top),45px)}

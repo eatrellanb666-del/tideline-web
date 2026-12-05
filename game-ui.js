@@ -24,7 +24,7 @@
     2: [[256,"继续"],[72,"操作与音量"],[82,"道路救援"],[66,"换电台"],[84,"保存并返回标题"],[78,"从头开始"]],
     3: [[77,"返回"],[32,"全域 / 附近"],[265,"上一场"],[264,"下一场"],[257,"开始或取消导航"],[-1,"清除标记"]],
     4: [[258,"返回"],[49,"主线档案"],[50,"明信片"],[265,"上一张"],[264,"下一张"],[257,"导航"]],
-    5: [[256,"返回"],[45,"音量 −"],[61,"音量 +"]],
+    5: [[256,"返回"]],
     6: [[256,"保留进度"],[257,"确认重新开始"]]
   };
   function pointerLock() {
@@ -81,6 +81,7 @@
     }
     if (!touch && value.screen === 0) canvas.focus({preventScroll: true});
     assign("play", value.saved ? "继续上次进度" : "进入潮湾");
+    assign("volume-value",`${Math.round(value.volume*100)}%`);
     if (value.screen !== 1) return;
     const type = value.activity & 3;
     const activity = (value.activity >> 2) & 3;
