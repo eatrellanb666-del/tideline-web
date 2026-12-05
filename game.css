@@ -4,6 +4,7 @@ body{margin:0;height:100dvh;overscroll-behavior:none;overflow:hidden}
 button{font:inherit;color:inherit;min-height:44px;padding:.46rem .78rem;border:1px solid #a2c5b877;border-radius:8px;background:#13343aef;font-weight:650;cursor:pointer;touch-action:none;white-space:nowrap}
 button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 button:active,.held{background:var(--mint);color:var(--ink)}
+#sprint[aria-pressed="true"]{background:var(--mint);color:var(--ink);border-color:#c1ffe4}
 [hidden]{display:none!important}
 button.primary{background:var(--mint);color:#142b2b;border-color:var(--mint)}
 #game{position:relative;display:grid;height:100dvh;width:100%;place-items:center;overflow:hidden;background:#0c2024}

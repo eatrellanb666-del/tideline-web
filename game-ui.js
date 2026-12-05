@@ -4,6 +4,8 @@
   const root = $("game"), canvas = $("canvas");
   const build = document.querySelector('meta[name="tideline-build"]').content;
   let ready = false, frame = { screen: -1, car: false };
+  let sprint = false;
+  try { sprint = localStorage.getItem("tideline.touchSprint") === "on"; } catch (_) {}
   let touch = matchMedia("(pointer: coarse)").matches ||
     (!matchMedia("(pointer: fine)").matches && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
   let menuSignature = "";
@@ -19,7 +21,7 @@
   const assign = (id, value) => { const n = $(id); if (n.textContent !== value) n.textContent = value; };
   const menu = $("menu");
   const menuOptions = {
-    2: [[256,"继续"],[72,"操作与音量"],[82,"道路救援"],[84,"保存并返回标题"],[78,"从头开始"]],
+    2: [[256,"继续"],[72,"操作与音量"],[82,"道路救援"],[66,"换电台"],[84,"保存并返回标题"],[78,"从头开始"]],
     3: [[77,"返回"],[32,"全域 / 附近"],[265,"上一场"],[264,"下一场"],[257,"开始或取消导航"],[-1,"清除标记"]],
     4: [[258,"返回"],[49,"主线档案"],[50,"明信片"],[265,"上一张"],[264,"下一张"],[257,"导航"]],
     5: [[256,"返回"],[45,"音量 −"],[61,"音量 +"]],
@@ -60,9 +62,15 @@
     $("knob").style.transform = "translate(-50%,-50%)";
     for (const el of document.querySelectorAll(".held")) el.classList.remove("held");
   }
+  function updateSprint() {
+    $("sprint").setAttribute("aria-pressed",String(sprint));
+    assign("sprint",sprint ? "跑步开" : "跑步关");
+    if (ready) Module._TLSprint(sprint ? 1 : 0);
+  }
   const status = (value) => {
     const changed = value.screen !== frame.screen;
     frame = value;
+    globalThis.TidelineMusic?.mix(value);
     if (changed) {
       root.dataset.screen = value.screen;
       if (value.screen !== 1) {
@@ -114,6 +122,7 @@
     $("boot").hidden = true;
     root.dataset.screen = "0";
     setTouch(touch);
+    updateSprint();
   }
   globalThis.Tideline = {
     boot, status,
@@ -149,6 +158,11 @@
   });
   $("retry").onclick = () => location.reload();
   $("touch-mode").onclick = () => setTouch(!touch);
+  $("sprint").onclick = () => {
+    sprint=!sprint;
+    try { localStorage.setItem("tideline.touchSprint",sprint ? "on" : "off"); } catch (_) {}
+    updateSprint();
+  };
   $("full").onclick = () => {
     if (document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
     else root.requestFullscreen?.()?.catch(() => {});

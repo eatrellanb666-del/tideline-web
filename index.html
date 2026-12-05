@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#132a2e">
-  <meta name="tideline-build" content="web-1.0.1">
+  <meta name="tideline-build" content="web-1.0.2">
   <meta name="description" content="驾驶穿越潮湾和白鹭郡，查清一盒迟到七年的预警录音。可触屏游玩的原创 3D 开放世界游戏。">
   <link rel="icon" href="icon.png" type="image/png">
-  <link rel="stylesheet" href="game.css?v=web-1.0.1">
+  <link rel="stylesheet" href="game.css?v=web-1.0.2">
   <title>潮线 TIDELINE · 3D 开放世界</title>
 </head>
 <body>
@@ -62,7 +62,7 @@
         <div class="actions">
           <button data-key="49" id="choice-one" hidden>选 1</button>
           <button data-key="50" id="choice-two" hidden>选 2</button>
-          <button data-key="16" data-hold="340" id="sprint">跑步</button>
+          <button id="sprint" aria-pressed="false" aria-label="跑步开关">跑步关</button>
           <button data-key="32" data-hold="32" id="brake">跳跃</button>
           <button data-key="70" id="vehicle">上车</button>
           <button data-key="69" id="interact" class="primary">互动</button>
@@ -74,7 +74,8 @@
   <section id="menu" class="only-touch" aria-label="触屏菜单"></section>
   <p id="store-alert" role="status" hidden>浏览器存储不可用，本次进度只在页面打开期间保留。</p>
 </main>
-<script src="game-ui.js?v=web-1.0.1"></script>
-<script async src="tideline.js?v=web-1.0.1"></script>
+<script src="music.js?v=web-1.0.2"></script>
+<script src="game-ui.js?v=web-1.0.2"></script>
+<script async src="tideline.js?v=web-1.0.2"></script>
 </body>
 </html>
