@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#132a2e">
+  <meta name="description" content="驾驶穿越潮湾和白鹭郡，查清一盒迟到七年的预警录音。可触屏游玩的原创 3D 开放世界游戏。">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="stylesheet" href="game.css">
+  <title>潮线 TIDELINE · 3D 开放世界</title>
+</head>
+<body>
+<main id="game" data-screen="loading">
+  <div id="screen">
+    <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="潮线 3D 游戏画面"></canvas>
+    <section id="boot" aria-live="polite">
+      <img src="icon.png" width="54" height="54" alt="">
+      <div class="eyebrow">潮湾公共广播</div>
+      <h1>潮线 <span>TIDELINE</span></h1>
+      <p id="loading">正在载入潮湾市和白鹭郡…</p>
+      <progress id="load-meter" max="1"></progress>
+      <button id="retry" hidden>重新载入</button>
+      <noscript>请启用 JavaScript 后进入游戏。</noscript>
+    </section>
+    <div id="look" class="only-touch" aria-hidden="true"></div>
+    <div id="map-gesture" class="only-touch" aria-label="拖动地图或点按设定导航点"></div>
+    <section id="mission" class="only-touch" aria-label="当前任务">
+      <div class="tag" id="chapter"></div>
+      <strong id="mission-title"></strong>
+      <div id="objective"></div>
+      <progress id="task-meter" max="1" hidden></progress>
+      <div id="meter-label"></div>
+    </section>
+    <div id="location" class="only-touch"><span id="district"></span><span id="speed"></span><span id="distance"></span></div>
+    <div id="toast" class="only-touch" role="status" hidden></div>
+  </div>
+  <nav id="quick" aria-label="游戏设置">
+    <button id="touch-mode" title="切换触屏按键" aria-pressed="false">触屏</button>
+    <button id="full" title="全屏">全屏</button>
+  </nav>
+  <div id="mobile-title" class="only-touch">
+    <div class="eyebrow">潮湾公共广播</div>
+    <h1>潮线 <span>TIDELINE</span></h1>
+    <p>一座海港，一盒迟到的预警录音。</p>
+    <button class="primary" data-key="257" id="play">进入潮湾</button>
+    <button data-key="72">操作指南</button>
+  </div>
+  <div class="only-touch" id="touch-layout">
+    <div id="subtitles"><div id="hint"></div><div id="dialogue"></div></div>
+    <section id="controls" aria-label="触屏游戏按键">
+      <div class="utility">
+        <button data-key="256">暂停</button><button data-key="77">地图</button>
+        <button data-key="86" id="view">第一人称</button><button data-key="74">委托</button>
+        <button data-key="258">档案</button>
+      </div>
+      <div id="driving-pad">
+        <div id="stick" aria-label="移动和驾驶摇杆" role="group">
+          <span class="up">▲</span><span class="left">◀</span><span class="right">▶</span><span class="down">▼</span>
+          <div id="knob" aria-hidden="true"></div>
+        </div>
+        <div class="actions">
+          <button data-key="49" id="choice-one" hidden>选 1</button>
+          <button data-key="50" id="choice-two" hidden>选 2</button>
+          <button data-key="16" data-hold="340" id="sprint">跑步</button>
+          <button data-key="32" data-hold="32" id="brake">跳跃</button>
+          <button data-key="70" id="vehicle">上车</button>
+          <button data-key="69" id="interact" class="primary">互动</button>
+          <button data-key="67" id="collect" hidden>拾取</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section id="menu" class="only-touch" aria-label="触屏菜单"></section>
+  <p id="store-alert" role="status" hidden>浏览器存储不可用，本次进度只在页面打开期间保留。</p>
+</main>
+<script src="game-ui.js"></script>
+<script async src="tideline.js"></script>
+</body>
+</html>
