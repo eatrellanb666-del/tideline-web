@@ -2,6 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const root = $("game"), canvas = $("canvas");
+  const build = document.querySelector('meta[name="tideline-build"]').content;
   let ready = false, frame = { screen: -1, car: false };
   let touch = matchMedia("(pointer: coarse)").matches ||
     (!matchMedia("(pointer: fine)").matches && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
@@ -121,7 +122,11 @@
   };
   globalThis.Module = {
     canvas,
-    locateFile: (name) => new URL(name, document.baseURI).href,
+    locateFile(name) {
+      const asset = new URL(name,document.baseURI);
+      asset.searchParams.set("v",build);
+      return asset.href;
+    },
     printErr: (err) => { console.warn(err); },
     onAbort: () => failed("游戏资源未能载入，请重新加载页面。"),
     setStatus(message) {
@@ -139,6 +144,9 @@
   if (!canRender) failed("游戏需要支持 WebGL 2 的浏览器。");
   else canRender.getExtension("WEBGL_lose_context")?.loseContext();
   setTouch(touch);
+  document.querySelector('script[src^="tideline.js"]')?.addEventListener("error",() => {
+    failed("游戏程序未能下载。重新载入可以重试。");
+  });
   $("retry").onclick = () => location.reload();
   $("touch-mode").onclick = () => setTouch(!touch);
   $("full").onclick = () => {
