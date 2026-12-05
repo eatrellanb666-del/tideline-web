@@ -8,6 +8,15 @@ button:active,.held{background:var(--mint);color:var(--ink)}
 [hidden]{display:none!important}
 button.primary{background:var(--mint);color:#142b2b;border-color:var(--mint)}
 #game{position:relative;display:grid;height:100dvh;width:100%;place-items:center;overflow:hidden;background:#0c2024}
+#game:fullscreen{width:100%;height:100%}
+#play-surface{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+#game[data-direction="portrait"] #play-surface{visibility:hidden}
+#rotate-screen{position:absolute;inset:0;z-index:12;display:grid;align-content:center;justify-items:center;gap:18px;padding:32px;text-align:center;background:radial-gradient(ellipse at 58% 34%,#234a4c,#0e2429 69%);outline:none}
+#rotate-screen h2{font-size:clamp(1.65rem,7vw,2.8rem);margin:0;color:var(--paper)}
+#rotate-screen p{font-size:1rem;line-height:1.55;color:var(--muted);margin:0;max-width:25ch}
+.rotate-phone{display:grid;place-items:center;width:86px;height:48px;border:2px solid var(--mint);border-radius:10px;position:relative;transform:rotate(-13deg);margin-bottom:15px}
+.rotate-phone::before{content:"";position:absolute;left:6px;width:2px;height:13px;border-radius:2px;background:var(--mint)}
+.rotate-phone span{display:block;width:41px;height:17px;border-bottom:2px solid var(--warm);border-radius:50%}
 #screen{position:relative;width:min(100vw,177.7778dvh);aspect-ratio:16/9;overflow:hidden;background:#152e32}
 #canvas{display:block;width:100%;height:100%;background:#132a2e;outline:none;touch-action:none}
 #boot{position:absolute;inset:0;z-index:5;display:grid;align-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(ellipse at 65% 0,#33575b,#102629 69%)}
@@ -16,13 +25,9 @@ h1{margin:.15em 0;font-size:clamp(2rem,7vw,5rem);line-height:.98;letter-spacing:
 h1 span{font-family:Impact,"Arial Narrow",sans-serif;font-style:italic;letter-spacing:.015em}
 #boot p,#mobile-title p{margin:.3rem 0;color:var(--muted);font-size:.95rem}
 progress{height:.35rem;width:min(280px,65vw);accent-color:var(--mint);border:0}
-#quick{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:7px;z-index:8}
-#quick button{min-height:35px;font-size:.82rem;background:#122d32e8}
 .only-touch{display:none}
 .touch #screen{align-self:center}
 .touch[data-screen="0"] #mobile-title,.touch[data-screen="1"] #touch-layout,.touch[data-screen="1"] #look,.touch[data-screen="1"] #mission,.touch[data-screen="1"] #location,.touch[data-screen="1"] #toast,.touch[data-screen="3"] #map-gesture,.touch:is([data-screen="2"],[data-screen="3"],[data-screen="4"],[data-screen="5"],[data-screen="6"]) #menu{display:block}
-.touch #quick{bottom:auto;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}
-.touch[data-screen="1"] #quick{display:none}
 #look,#map-gesture{position:absolute;z-index:2;inset:0;touch-action:none;user-select:none}
 #map-gesture{inset:19.5% 35.85% 12.3% 3.85%}
 #mobile-title{position:absolute;z-index:3;inset:0;padding:max(44px,10vh) max(env(safe-area-inset-left),5vw);background:linear-gradient(90deg,#0c2428ef,#0c2428bc 49%,#0c242818 100%)}
@@ -69,29 +74,8 @@ progress{height:.35rem;width:min(280px,65vw);accent-color:var(--mint);border:0}
 @media(max-width:680px),(max-height:470px){
   #volume-panel{left:auto;right:9px;top:auto;bottom:7px;gap:5px;font-size:.82rem}
 }
-.touch:is([data-screen="0"],[data-screen="loading"]) #quick button{background:#113037ef}
-@media (orientation: portrait){
-  .touch #screen{align-self:start;margin-top:max(env(safe-area-inset-top),45px)}
-  .touch[data-screen="0"] #screen,.touch[data-screen="loading"] #screen{margin-top:0;width:100%;height:100%;aspect-ratio:auto}
-  .touch:is([data-screen="0"],[data-screen="loading"]) #canvas{object-fit:cover}
-  #mobile-title{padding-top:36vh;background:linear-gradient(0deg,#10292cf5 12%,#10292c96 55%,#10292c09 96%)}
-  #mobile-title h1 span{display:block}
-  #mobile-title .primary{min-width:min(220px,48vw)}
-  #mission{width:min(69%,300px)}
-  #location{top:24%}
-  .touch[data-screen="1"] #touch-layout{top:calc(100vw * .5625 + max(env(safe-area-inset-top),45px));background:linear-gradient(#153136,#0d2126)}
-  #subtitles{top:10px;bottom:auto;width:calc(100% - 20px);font-size:.94rem;text-align:left}
-  #hint:not(:empty),#dialogue:not(:empty){padding:7px 9px;background:#1d3a3e}
-  #controls{top:auto;bottom:max(11px,env(safe-area-inset-bottom));height:min(37vh,244px)}
-  .utility{top:0;left:11px;right:11px;justify-content:space-between;max-width:none}
-  .utility button,.actions button{min-height:44px}
-  #driving-pad{bottom:0}
-  #stick{width:clamp(90px,29vw,127px)}
-  #menu{text-align:left;top:calc(100vw * .5625 + max(env(safe-area-inset-top),45px) + 10px);bottom:auto}
-  #menu button{min-height:47px;font-size:.96rem}
-}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:420px){
-  .utility{max-width:56vw}
-  #mission{width:min(43vw,350px);top:4px}
-  #objective,#meter-label{font-size:.76rem}
+@media (max-height:420px){
+  .touch .utility{max-width:56vw}
+  .touch #mission{width:min(43vw,350px);top:4px}
+  .touch #objective,.touch #meter-label{font-size:.76rem}
 }

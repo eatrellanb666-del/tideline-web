@@ -6,8 +6,13 @@
   let ready = false, frame = { screen: -1, car: false };
   let sprint = false;
   try { sprint = localStorage.getItem("tideline.touchSprint") === "on"; } catch (_) {}
-  let touch = matchMedia("(pointer: coarse)").matches ||
-    (!matchMedia("(pointer: fine)").matches && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+  const coarsePointer=matchMedia("(pointer: coarse)");
+  const finePointer=matchMedia("(pointer: fine)");
+  const landscape=matchMedia("(orientation: landscape)");
+  const mobileDevice=navigator.userAgentData?.mobile===true ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  let touch=false, rotationBlocked=false, resetGestures=()=>{};
   let menuSignature = "";
   const controls = {
     KeyW:87, KeyA:65, KeyS:83, KeyD:68, ShiftLeft:340, ShiftRight:344, Space:32,
@@ -16,7 +21,7 @@
     Numpad2:50, Tab:258, Escape:256, Enter:257, NumpadEnter:257, ArrowUp:265, ArrowDown:264,
     Minus:45, Equal:61, NumpadSubtract:333, NumpadAdd:334
   };
-  const key = (code, down) => ready && Module._TLKey(code, down ? 1 : 0);
+  const key = (code, down) => ready && !rotationBlocked && Module._TLKey(code, down ? 1 : 0);
   const tap = (code) => { key(code, true); key(code, false); };
   const assign = (id, value) => { const n = $(id); if (n.textContent !== value) n.textContent = value; };
   const menu = $("menu");
@@ -28,13 +33,13 @@
     6: [[256,"保留进度"],[257,"确认重新开始"]]
   };
   function pointerLock() {
-    if (touch || document.pointerLockElement === canvas || !canvas.requestPointerLock) return;
+    if (touch || rotationBlocked || document.pointerLockElement === canvas || !canvas.requestPointerLock) return;
     try { const pending = canvas.requestPointerLock(); if (pending?.catch) pending.catch(() => {}); } catch (_) {}
   }
   function setTouch(value) {
     touch = value;
     root.classList.toggle("touch", touch);
-    $("touch-mode").setAttribute("aria-pressed", String(touch));
+    root.dataset.input=touch?"touch":"keyboard";
     if (ready) Module._TLTouch(touch ? 1 : 0);
     if (touch && document.pointerLockElement) document.exitPointerLock?.();
   }
@@ -59,8 +64,53 @@
   }
   function haltInput() {
     if (ready) Module._TLResetInput();
+    resetGestures();
     $("knob").style.transform = "translate(-50%,-50%)";
     for (const el of document.querySelectorAll(".held")) el.classList.remove("held");
+  }
+  function adaptDevice(){
+    const deviceTouch=mobileDevice||(coarsePointer.matches&&!finePointer.matches);
+    if(root.dataset.input===undefined||touch!==deviceTouch){
+      haltInput();
+      setTouch(deviceTouch);
+    }
+    const blocked=!landscape.matches;
+    root.dataset.direction=blocked?"portrait":"landscape";
+    if(blocked===rotationBlocked && $("rotate-screen").hidden===!blocked) return;
+    rotationBlocked=blocked;
+    if(ready)Module._TLRotation(blocked?1:0);
+    $("play-surface").inert=blocked;
+    $("rotate-screen").hidden=!blocked;
+    globalThis.TidelineMusic?.setSuspended(blocked);
+    if(blocked){
+      haltInput();
+      if(ready && frame.screen===1)Module._TLSaveNow();
+      if(document.pointerLockElement)document.exitPointerLock?.();
+      assign("rotate-instruction",touch
+        ?"将设备转为横向，游戏会自动继续。"
+        :"将浏览器窗口调成横向，游戏会自动继续。");
+      $("rotate-screen").focus({preventScroll:true});
+    }else if(!touch && ready)canvas.focus({preventScroll:true});
+  }
+  function startDisplay(){
+    if(rotationBlocked)return;
+    if(document.fullscreenElement===root||document.webkitFullscreenElement===root){
+      pointerLock();
+      return;
+    }
+    if(document.fullscreenEnabled && root.requestFullscreen){
+      try {
+        root.requestFullscreen({navigationUI:"hide"}).then(pointerLock).catch(pointerLock);
+        return;
+      } catch (_) {}
+    }else if(document.webkitFullscreenEnabled && root.webkitRequestFullscreen){
+      try {root.webkitRequestFullscreen();return;}catch (_) {}
+    }
+    pointerLock();
+  }
+  function fullscreenChanged(){
+    root.dataset.fullscreen=(document.fullscreenElement===root||document.webkitFullscreenElement===root)?"active":"window";
+    adaptDevice();
   }
   function updateSprint() {
     $("sprint").setAttribute("aria-pressed",String(sprint));
@@ -79,7 +129,7 @@
       }
       buildMenu(value.screen);
     }
-    if (!touch && value.screen === 0) canvas.focus({preventScroll: true});
+    if (!touch && !rotationBlocked && changed && value.screen === 0) canvas.focus({preventScroll: true});
     assign("play", value.saved ? "继续上次进度" : "进入潮湾");
     assign("volume-value",`${Math.round(value.volume*100)}%`);
     if (value.screen !== 1) return;
@@ -123,6 +173,7 @@
     $("boot").hidden = true;
     root.dataset.screen = "0";
     setTouch(touch);
+    Module._TLRotation(rotationBlocked?1:0);
     updateSprint();
   }
   globalThis.Tideline = {
@@ -153,30 +204,29 @@
   const canRender = document.createElement("canvas").getContext("webgl2");
   if (!canRender) failed("游戏需要支持 WebGL 2 的浏览器。");
   else canRender.getExtension("WEBGL_lose_context")?.loseContext();
-  setTouch(touch);
+  adaptDevice();
+  for(const query of [coarsePointer,finePointer,landscape])query.addEventListener("change",adaptDevice);
+  screen.orientation?.addEventListener?.("change",adaptDevice);
+  window.addEventListener("orientationchange",adaptDevice);
+  window.addEventListener("resize",adaptDevice);
+  document.addEventListener("fullscreenchange",fullscreenChanged);
+  document.addEventListener("webkitfullscreenchange",fullscreenChanged);
   document.querySelector('script[src^="tideline.js"]')?.addEventListener("error",() => {
     failed("游戏程序未能下载。重新载入可以重试。");
   });
   $("retry").onclick = () => location.reload();
-  $("touch-mode").onclick = () => setTouch(!touch);
   $("sprint").onclick = () => {
     sprint=!sprint;
     try { localStorage.setItem("tideline.touchSprint",sprint ? "on" : "off"); } catch (_) {}
     updateSprint();
   };
-  $("full").onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
-    else root.requestFullscreen?.()?.catch(() => {});
-  };
-  if (!document.fullscreenEnabled) $("full").hidden = true;
-
   window.addEventListener("keydown", (event) => {
-    if (!ready || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (!ready || rotationBlocked || event.metaKey || event.altKey || event.ctrlKey) return;
     const code = controls[event.code];
     if (!code) return;
     if (event.target.closest?.("button") && (event.code === "Enter" || event.code === "Space")) return;
     event.preventDefault();
-    if (event.code === "Enter" && frame.screen === 0) pointerLock();
+    if ((event.code==="Enter"||event.code==="NumpadEnter") && frame.screen===0 && !event.repeat)startDisplay();
     key(code, true);
   }, { capture: true });
   window.addEventListener("keyup", (event) => {
@@ -192,32 +242,33 @@
   window.addEventListener("pagehide", () => { if (ready) Module._TLSaveNow(); });
   canvas.addEventListener("webglcontextlost", () => failed("3D 图形连接已断开。重新载入可继续上次进度。"));
   canvas.addEventListener("click", (e) => {
-    if (!ready || touch) return;
+    if (!ready || rotationBlocked || touch) return;
     if (frame.screen === 1) pointerLock();
     if (frame.screen === 0) {
       const b=canvas.getBoundingClientRect();
       const x=(e.clientX-b.left)*1440/b.width,y=(e.clientY-b.top)*810/b.height;
-      if(x>=70&&x<=413&&y>=575&&y<=639){pointerLock();tap(257);}
+      if(x>=70&&x<=413&&y>=575&&y<=639){startDisplay();tap(257);}
     }
   });
   document.addEventListener("mousemove", (e) => {
-    if (ready && !touch && frame.screen === 1 && (document.pointerLockElement===canvas || (e.buttons&1))) {
+    if (ready && !rotationBlocked && !touch && frame.screen === 1 && (document.pointerLockElement===canvas || (e.buttons&1))) {
       Module._TLLook(e.movementX, e.movementY);
     }
   });
   document.addEventListener("pointerlockchange", () => {
-    if (ready && !touch && frame.screen === 1 && !document.pointerLockElement) tap(256);
+    if (ready && !rotationBlocked && !touch && frame.screen === 1 && !document.pointerLockElement) tap(256);
   });
   root.addEventListener("contextmenu", (e) => { if (e.target !== canvas || frame.screen !== 3) e.preventDefault(); });
 
   root.addEventListener("click", (e) => {
     const target = e.target.closest("button[data-key]");
-    if (!target || target.dataset.hold || !ready) return;
+    if (!target || target.dataset.hold || !ready || rotationBlocked) return;
+    if(target.id==="play" && frame.screen===0)startDisplay();
     tap(Number(target.dataset.key));
   });
   root.addEventListener("pointerdown", (e) => {
     const target=e.target.closest("button[data-hold]");
-    if (!target || !ready) return;
+    if (!target || !ready || rotationBlocked) return;
     e.preventDefault();target.setPointerCapture(e.pointerId);
     target.classList.add("held");key(Number(target.dataset.hold),true);
   });
@@ -243,7 +294,7 @@
     Module._TLStick(x,-y);
   }
   pad.addEventListener("pointerdown",(e)=>{
-    if(joystick!==null||!ready)return;
+    if(joystick!==null||!ready||rotationBlocked)return;
     joystick = e.pointerId;pad.setPointerCapture(e.pointerId);stickMove(e);
   });
   pad.addEventListener("pointermove",(e)=>{if(e.pointerId===joystick)stickMove(e);});
@@ -256,7 +307,7 @@
   const look=$("look");
   let drag=null;
   look.addEventListener("pointerdown",(e)=>{
-    if(drag||!ready)return;
+    if(drag||!ready||rotationBlocked)return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};look.setPointerCapture(e.pointerId);
   });
   look.addEventListener("pointermove",(e)=>{
@@ -274,7 +325,7 @@
   };
   let tapMap=false,lastGap=0;
   map.addEventListener("pointerdown",(e)=>{
-    if(!ready)return;
+    if(!ready||rotationBlocked)return;
     map.setPointerCapture(e.pointerId);fingers.set(e.pointerId,onCanvas(e.clientX,e.clientY));
     if(fingers.size===1)tapMap=true;
     if(fingers.size===2){tapMap=false;const [a,b]=[...fingers.values()];lastGap=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));}
@@ -299,4 +350,10 @@
       if(!fingers.size&&tapMap&&type==="pointerup")Module._TLMap(x,y,0,0,0,1);
       if(!fingers.size)tapMap=false;
     });
+  resetGestures=()=>{
+    if(joystick!==null && pad.hasPointerCapture(joystick))pad.releasePointerCapture(joystick);
+    if(drag && look.hasPointerCapture(drag.id))look.releasePointerCapture(drag.id);
+    for(const id of fingers.keys())if(map.hasPointerCapture(id))map.releasePointerCapture(id);
+    joystick=null;drag=null;fingers.clear();tapMap=false;
+  };
 })();

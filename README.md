@@ -4,7 +4,7 @@
 
 ## 打开游戏
 
-访问 [GitHub Pages 游戏页](https://eatrellanb666-del.github.io/tideline-web/)。网页需要 WebGL 2，首屏会下载游戏和嵌入的普通话对白。电脑可用键盘和鼠标。手机使用屏幕按键和摇杆，横屏有更大的驾驶画面。
+访问 [GitHub Pages 游戏页](https://eatrellanb666-del.github.io/tideline-web/)。网页需要 WebGL 2。手机与平板会自动启用触屏摇杆，电脑会自动启用键盘和鼠标。请在横向窗口中游玩。切到竖屏时游戏会暂停，横屏后自动恢复。进入游戏时，支持全屏的浏览器会自动切换到全屏。
 
 | 操作 | 触屏 | 键盘 |
 | --- | --- | --- |

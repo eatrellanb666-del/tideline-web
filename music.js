@@ -4,6 +4,7 @@
   const tracks = new Map();
   let audio, master, motorGain, motorLow, motorHigh, active = null;
   let pending = -1;
+  let rotationPaused = false;
   let latest = {screen:0,station:0,volume:.72,speed:0,car:false};
   let lastGain=-1, lastMotor=-1;
   const AudioSystem = window.AudioContext || window.webkitAudioContext;
@@ -74,7 +75,7 @@
     if (!audio || audio.state!=="running") return;
     const station=state.station;
     select(station);
-    if (document.hidden) {
+    if (document.hidden || rotationPaused) {
       audio.suspend().catch(()=>{});
       return;
     }
@@ -97,7 +98,7 @@
   }
 
   function unlock(){
-    if (!AudioSystem) return;
+    if (!AudioSystem || rotationPaused) return;
     if (!audio) initialize();
     if (audio && audio.state!=="running") audio.resume().then(()=>mix(latest)).catch(()=>{});
     else mix(latest);
@@ -106,8 +107,13 @@
   window.addEventListener("keydown",unlock,{capture:true});
   document.addEventListener("visibilitychange",()=>{
     if (!audio) return;
-    if(document.hidden) audio.suspend().catch(()=>{});
+    if(document.hidden || rotationPaused) audio.suspend().catch(()=>{});
     else audio.resume().then(()=>mix(latest)).catch(()=>{});
   });
-  globalThis.TidelineMusic={mix};
+  globalThis.TidelineMusic={mix,setSuspended(value){
+    rotationPaused=value;
+    if(!audio)return;
+    if(value || document.hidden)audio.suspend().catch(()=>{});
+    else audio.resume().then(()=>mix(latest)).catch(()=>{});
+  }};
 })();
